@@ -1,0 +1,25 @@
+#!/bin/bash
+
+# Usage: ./overkill.sh <pattern>
+
+if [ -z "$1" ]; then
+    echo "Usage: $0 <template>"
+    exit 1
+fi
+
+pattern="$1"
+
+# Liste les PID dont le nom contient le pattern, sauf grep et le script lui-même
+pids=$(ps aux | grep "$pattern" | grep -v grep | grep -v "$0" | awk '{print $2}')
+
+if [ -z "$pids" ]; then
+    echo "Aucun processus ne correspond à '$pattern'."
+    exit 0
+fi
+
+echo "Kill -9 des processus suivants :"
+echo "$pids"
+
+for pid in $pids; do
+    kill -9 "$pid"
+done
